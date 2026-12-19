@@ -54,7 +54,8 @@ jobs:
       pull-requests: write
       id-token: write
     env:
-      # Consumed by the default run-* commands above.
+      # Trusted package-manager name (pnpm or bun). Run steps substitute this
+      # for a `$PM` / `${PM}` argument. Caller command text stays in env.
       PM: ${{ inputs.toolchain }}
     steps:
       - name: Checkout
@@ -90,17 +91,83 @@ jobs:
         if: inputs.run-typecheck != ''
         env:
           RUN_TYPECHECK: ${{ inputs.run-typecheck }}
-        run: $RUN_TYPECHECK
+        # Command text from inputs stays in env. Do not interpolate it into
+        # this script, and do not eval it. Expand only an argument that is
+        # exactly `$PM` or `${PM}` — PM is set by this workflow, not the caller.
+        run: |
+          case "$PM" in
+            pnpm|bun) ;;
+            *) echo "Unsupported toolchain: '${PM}' (expected pnpm or bun)" >&2; exit 1 ;;
+          esac
+          args=()
+          # shellcheck disable=SC2086
+          set -- $RUN_TYPECHECK
+          for arg in "$@"; do
+            # shellcheck disable=SC2016
+            if [ "$arg" = '$PM' ] || [ "$arg" = '${PM}' ]; then
+              args+=("$PM")
+            else
+              args+=("$arg")
+            fi
+          done
+          if [ "${#args[@]}" -eq 0 ]; then
+            exit 0
+          fi
+          exec "${args[@]}"
 
       - name: Test
         env:
           RUN_TEST: ${{ inputs.run-test }}
-        run: $RUN_TEST
+        # Command text from inputs stays in env. Do not interpolate it into
+        # this script, and do not eval it. Expand only an argument that is
+        # exactly `$PM` or `${PM}` — PM is set by this workflow, not the caller.
+        run: |
+          case "$PM" in
+            pnpm|bun) ;;
+            *) echo "Unsupported toolchain: '${PM}' (expected pnpm or bun)" >&2; exit 1 ;;
+          esac
+          args=()
+          # shellcheck disable=SC2086
+          set -- $RUN_TEST
+          for arg in "$@"; do
+            # shellcheck disable=SC2016
+            if [ "$arg" = '$PM' ] || [ "$arg" = '${PM}' ]; then
+              args+=("$PM")
+            else
+              args+=("$arg")
+            fi
+          done
+          if [ "${#args[@]}" -eq 0 ]; then
+            exit 0
+          fi
+          exec "${args[@]}"
 
       - name: Build
         env:
           RUN_BUILD: ${{ inputs.run-build }}
-        run: $RUN_BUILD
+        # Command text from inputs stays in env. Do not interpolate it into
+        # this script, and do not eval it. Expand only an argument that is
+        # exactly `$PM` or `${PM}` — PM is set by this workflow, not the caller.
+        run: |
+          case "$PM" in
+            pnpm|bun) ;;
+            *) echo "Unsupported toolchain: '${PM}' (expected pnpm or bun)" >&2; exit 1 ;;
+          esac
+          args=()
+          # shellcheck disable=SC2086
+          set -- $RUN_BUILD
+          for arg in "$@"; do
+            # shellcheck disable=SC2016
+            if [ "$arg" = '$PM' ] || [ "$arg" = '${PM}' ]; then
+              args+=("$PM")
+            else
+              args+=("$arg")
+            fi
+          done
+          if [ "${#args[@]}" -eq 0 ]; then
+            exit 0
+          fi
+          exec "${args[@]}"
 
       - name: Release (pnpm)
         if: inputs.toolchain == 'pnpm'
