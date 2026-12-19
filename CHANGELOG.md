@@ -1,3 +1,10 @@
+## [1.11.1](https://github.com/hskksk/gh-actions/compare/v1.11.0...v1.11.1) (2026-12-19)
+
+
+### Bug Fixes
+
+* **ci:** expand $PM in npm release run commands ([03db640](https://github.com/hskksk/gh-actions/commit/03db640066a768586294e8f7953f380b31aa7f74))
+
 # [1.11.0](https://github.com/hskksk/gh-actions/compare/v1.10.0...v1.11.0) (2026-11-26)
 
 
