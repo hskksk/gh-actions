@@ -2,6 +2,8 @@
 
 Shared [GitHub Actions](https://github.com/features/actions) for [hskksk](https://github.com/hskksk) repositories. Pin **`@v1`** in consumer repos.
 
+**Consumer checklist:** [docs/consumer-checklist.md](docs/consumer-checklist.md) — files, permissions, secrets, pnpm/Node pins, and the Conventional Commits note a consumer repo adds when wiring these workflows. Start there for a new adoption. The sections below are the catalog and the per-workflow reference.
+
 ## Tagging and releases
 
 This repo is **not** published to npm. Versioning exists so [semantic-release](https://semantic-release.gitbook.io/) can cut GitHub Releases from Conventional Commits on `main`.
@@ -28,12 +30,13 @@ git tag -fa v1 -m "Track latest 1.x (${latest})" "${latest}^{}"
 git push origin refs/tags/v1 --force
 ```
 
-**Coding agents:** If the user wants to adopt something from this repo into another project (e.g. *“add the opencode workflow from gh-actions”*), read **this file**—especially [Integrating into another repository](#integrating-into-another-repository)—then inspect the **target** repo and list work plus **human-only** tasks (secrets, npm approve, etc.).
+**Coding agents:** If the user wants to adopt something from this repo into another project (e.g. *“add the opencode workflow from gh-actions”*), read **[docs/consumer-checklist.md](docs/consumer-checklist.md)** and **this file**—especially [Integrating into another repository](#integrating-into-another-repository)—then inspect the **target** repo and list work plus **human-only** tasks (secrets, npm approve, etc.).
 
 ## Repository layout
 
 | Path | Purpose |
 | --- | --- |
+| [`docs/consumer-checklist.md`](docs/consumer-checklist.md) | What a **consumer repo** adds or changes (workflows, pins, permissions, secrets, Conventional Commits). |
 | [`actions/`](actions/) | Shared **composite / Node actions** consumed as `uses: hskksk/gh-actions/actions/<name>@v1`. |
 | [`.github/workflows/`](.github/workflows/) | **`ci.yml` / `release.yml`** (this repo) and **reusable** `workflow_call` workflows (`lint-pr.yml`, `opencode.yml`, `npm-release-staged.yml`). |
 
@@ -41,7 +44,7 @@ git push origin refs/tags/v1 --force
 
 ## Integrating into another repository
 
-Use this section when wiring `hskksk/gh-actions` into a **different** repo. Do not copy podcaster-only steps unless that repo matches.
+The file-by-file checklist is **[docs/consumer-checklist.md](docs/consumer-checklist.md)** (what to add, what to leave out, permissions, secrets, version pins, Conventional Commits in the consumer `AGENTS.md`). Use this section for the catalog, templates, and human handoffs for one artifact. Do not copy podcaster-only steps unless that repo matches.
 
 ### How to read the request
 
