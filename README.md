@@ -44,7 +44,7 @@ git push origin refs/tags/v1 --force
 
 ## Integrating into another repository
 
-The file-by-file checklist is **[docs/consumer-checklist.md](docs/consumer-checklist.md)** (what to add, what to leave out, permissions, secrets, version pins, Conventional Commits in the consumer `AGENTS.md`). Use this section for the catalog, templates, and human handoffs for one artifact. Do not copy podcaster-only steps unless that repo matches.
+The file-by-file checklist is **[docs/consumer-checklist.md](docs/consumer-checklist.md)** (what to add, what to leave out, permissions, secrets, version pins, Conventional Commits in the consumer `AGENTS.md`). Use this section for the catalog, templates, and human handoffs for one artifact. Copy only the steps that match the target repo. Describe that repo as `your-org/your-app`; do not name or link another repository in these docs.
 
 ### How to read the request
 

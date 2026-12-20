@@ -1,25 +1,25 @@
 # Consumer wiring checklist
 
-What a **consumer repository** adds or changes when it wires [hskksk/gh-actions](https://github.com/hskksk/gh-actions). Pin **`@v1`** (`uses: hskksk/gh-actions/...@v1`). Copy-paste YAML lives in [`examples/`](../examples/). Behavior of each artifact stays in the [README catalog](../README.md#integrating-into-another-repository).
+What a **consumer repository** (`your-org/your-app`) adds or changes when it wires this repo. Pin **`@v1`** (`uses: hskksk/gh-actions/...@v1`). Copy-paste YAML lives in [`examples/`](../examples/). Behavior of each artifact stays in the [README catalog](../README.md#integrating-into-another-repository).
 
 A repo takes only the rows that match it. Docs-only repositories stop after `lint-pr`. npm packages add a release workflow. OpenCode is a separate opt-in (GitHub App + API keys).
 
-## What recent adoptions changed
+## Which pieces to add
 
-| Repo | Pull requests | Added or changed | Left alone |
-| --- | --- | --- | --- |
-| [enginebay](https://github.com/hskksk/enginebay) | [#21](https://github.com/hskksk/enginebay/pull/21), [#22](https://github.com/hskksk/enginebay/pull/22), [#26](https://github.com/hskksk/enginebay/pull/26), [#28](https://github.com/hskksk/enginebay/pull/28) | Local CI test job on `actions/setup-mise`; `opencode.yml` and `publish.yml` call reusable workflows; `lint-pr.yml`; `.mise.toml` (node 22.14.0, pnpm 11.25.0, npm 11.15.0). [#28](https://github.com/hskksk/enginebay/pull/28) bumped `packageManager` to `pnpm@12.22.0`. | `.releaserc.json` stayed in the repo ([#25](https://github.com/hskksk/enginebay/pull/25) aligned it with this repo's catch-all release rule). |
-| [comitia](https://github.com/hskksk/comitia) | [#157](https://github.com/hskksk/comitia/pull/157), [#160](https://github.com/hskksk/comitia/pull/160) | Committed `.mise.toml` (node 22, pnpm 10.33.3, railway 3.10.0 — the same pins the old `pnpm/action-setup` steps used) and switched CI, release, and Railway jobs to `setup-mise`. Added `lint-pr.yml`. `.gitignore` tracks `.mise.toml` and ignores `.mise.local.toml`. | Release stayed a **local** semantic-release job (`workflow_run` after CI). It does not call `npm-release-staged`. No OpenCode workflow. |
-| [hskksk-infrastructure](https://github.com/hskksk/hskksk-infrastructure) | [#3](https://github.com/hskksk/hskksk-infrastructure/pull/3), [#23](https://github.com/hskksk/hskksk-infrastructure/pull/23) | `lint-pr.yml` + root `commitlint.config.mjs`. [#23](https://github.com/hskksk/hskksk-infrastructure/pull/23) also ignores Dependabot `chore(deps): bump` subjects (bodies exceed commitlint's length rule). The wrapper pins an immutable tag (`@v1.11.0` on `main`; Dependabot bumps it, [#19](https://github.com/hskksk/hskksk-infrastructure/pull/19), [#24](https://github.com/hskksk/hskksk-infrastructure/pull/24)). | No Node, pnpm, test job, OpenCode, or npm release. |
-| [social-studies-quest](https://github.com/hskksk/social-studies-quest) | [#52](https://github.com/hskksk/social-studies-quest/pull/52) | `lint-pr.yml` at `@v1`, `commitlint.config.mjs`, and a Conventional Commits section in `AGENTS.md`. | Existing `.github/workflows/regression.yml` (Node test runner). No `package.json`, so no pnpm pin, npm release, or OpenCode workflow. |
-| [cloud-opencode](https://github.com/hskksk/cloud-opencode) | [#2](https://github.com/hskksk/cloud-opencode/pull/2) | Same `lint-pr` pair, plus a new `AGENTS.md` with the Conventional Commits section. | Design docs and `docs/openapi.yaml` only. No test script, no package manager, no npm release, no OpenCode workflow. |
+| Shape of `your-org/your-app` | Add | Leave out |
+| --- | --- | --- |
+| Publishes an npm package | Local test workflow on `actions/setup-mise`; [lint-pr wrapper](../examples/lint-pr-consumer.yml); [opencode wrapper](../examples/opencode-consumer.yml) if you opt in; [npm-release-staged wrapper](../examples/npm-release-staged-consumer.yml); `.mise.toml`. Keep `.releaserc.json` in the consumer. | Nothing from another repository. Copy only [`examples/`](../examples/). |
+| Cuts GitHub releases, not npm | `setup-mise` in the existing CI and release jobs; committed `.mise.toml` with the same tool versions the old setup steps used; `lint-pr`. Track `.mise.toml` and ignore `.mise.local.toml`. | `npm-release-staged`. Keep a **local** semantic-release job (`workflow_run` after CI). Skip OpenCode unless you opt in. |
+| No Node toolchain | `.github/workflows/lint-pr.yml` and root `commitlint.config.mjs`. | No pnpm pin, test job, OpenCode workflow, or npm release. |
+| Already has a test workflow | `lint-pr`, `commitlint.config.mjs`, and a Conventional Commits section in `AGENTS.md`. | The existing test workflow (for example `.github/workflows/ci.yml`, or a workflow that runs `node --test`). |
+| Docs and an API spec only | The same `lint-pr` pair, and `AGENTS.md` if the repo does not have one yet. | No test script, package manager, npm release, or OpenCode workflow. |
 
-Older adoption PRs called `hskksk/gh-actions/setup-mise@v1` before composite actions moved under `actions/`. Current path: `hskksk/gh-actions/actions/setup-mise@v1` (enginebay [#24](https://github.com/hskksk/enginebay/pull/24), comitia [#158](https://github.com/hskksk/comitia/pull/158)).
+Call `actions/setup-mise` at `hskksk/gh-actions/actions/setup-mise@v1`. The path without `actions/` (`hskksk/gh-actions/setup-mise@v1`) is the old layout.
 
 ## Every adoption
 
 - [ ] Enable Actions. Org policy must allow this repository's actions.
-- [ ] Pin `@v1` unless this repo should be bumped by Dependabot as an immutable `v1.x.y` tag (hskksk-infrastructure).
+- [ ] Pin `@v1`. Use an immutable `v1.x.y` tag only when Dependabot should bump the ref.
 - [ ] Put `permissions` on the **caller job** that `uses:` the reusable workflow. A workflow-level `permissions` block caps the job token and does not grant `id-token`.
 - [ ] Pass `secrets: inherit` only for workflows that read secrets (`opencode`). `lint-pr` needs none; `GITHUB_TOKEN` is automatic.
 - [ ] Record new secrets and variables in the **consumer** README.
@@ -27,7 +27,7 @@ Older adoption PRs called `hskksk/gh-actions/setup-mise@v1` before composite act
 
 ## `lint-pr`
 
-Copy [`examples/lint-pr-consumer.yml`](../examples/lint-pr-consumer.yml) to `.github/workflows/lint-pr.yml` and [`examples/commitlint.config.mjs`](../examples/commitlint.config.mjs) to the repo root. The reusable workflow reads the **consumer** config.
+Copy [`examples/lint-pr-consumer.yml`](../examples/lint-pr-consumer.yml) to `.github/workflows/lint-pr.yml` in `your-org/your-app` and [`examples/commitlint.config.mjs`](../examples/commitlint.config.mjs) to the repo root. The reusable workflow reads the **consumer** config. This repo's own workflow is [`.github/workflows/lint-pr.yml`](../.github/workflows/lint-pr.yml).
 
 ```yaml
 jobs:
@@ -44,17 +44,13 @@ jobs:
 | Secrets | none |
 | Checks | `semantic-pull-request` (PR title), `commitlint` (every commit) |
 
-The copied config ignores GitHub's `Merge pull request #… from …` subjects. Add further `ignores` in the consumer file when a bot is noisy — hskksk-infrastructure ignores `chore(deps): bump` and `chore(deps-dev): bump`. This repo's own config also forces a lower-case subject; the example file does not. Copy the example, then add repo rules on top.
+The copied config ignores GitHub's `Merge pull request #… from …` subjects. When a bot writes long bodies, add `ignores` for subjects such as `chore(deps): bump` and `chore(deps-dev): bump`. [`commitlint.config.mjs`](../commitlint.config.mjs) in this repo also forces a lower-case subject; [`examples/commitlint.config.mjs`](../examples/commitlint.config.mjs) does not. Copy the example, then add repo rules on top.
 
 **Human:** mark both jobs required if merges are gated on them.
 
-Seen in enginebay [#26](https://github.com/hskksk/enginebay/pull/26), comitia [#160](https://github.com/hskksk/comitia/pull/160), hskksk-infrastructure [#3](https://github.com/hskksk/hskksk-infrastructure/pull/3), social-studies-quest [#52](https://github.com/hskksk/social-studies-quest/pull/52), cloud-opencode [#2](https://github.com/hskksk/cloud-opencode/pull/2).
-
 ## Test job (local wrapper)
 
-This repo does not ship a reusable test workflow. The consumer keeps a local job that checks out, installs tools with `setup-mise`, then runs **that repo's** scripts.
-
-enginebay [`.github/workflows/ci.yml`](https://github.com/hskksk/enginebay/blob/main/.github/workflows/ci.yml) after [#21](https://github.com/hskksk/enginebay/pull/21) and [#22](https://github.com/hskksk/enginebay/pull/22):
+This repo does not ship a reusable test workflow. The consumer keeps a local job that checks out, installs tools with `setup-mise`, then runs **that repo's** scripts. Put this in `your-org/your-app` at `.github/workflows/ci.yml` when the package has `build`, `test`, and `typecheck` scripts:
 
 ```yaml
 permissions:
@@ -72,15 +68,15 @@ jobs:
       - run: pnpm typecheck
 ```
 
-comitia [`.github/workflows/ci.yml`](https://github.com/hskksk/comitia/blob/main/.github/workflows/ci.yml) uses the same install steps, and adds a pull-request `semantic-release --dry-run` job plus a Docker build. That file also sets `actions: write` so Docker's GitHub Actions cache can write. Its release workflow is a separate local job, not `npm-release-staged`.
+Same install steps apply when CI also has a pull-request `semantic-release --dry-run` job or a container build. Grant `actions: write` on that workflow only when a step writes the Actions cache (a Docker build that uses `type=gha` is the usual case). A GitHub-only release stays a local job in `.github/workflows/release.yml` and does not call `npm-release-staged`.
 
-Add a test job only when the repo already has something to run. social-studies-quest [#52](https://github.com/hskksk/social-studies-quest/pull/52) kept `.github/workflows/regression.yml` (`node --test`). cloud-opencode [#2](https://github.com/hskksk/cloud-opencode/pull/2) has no test script and added no test job.
+Add a test job only when the repo already has something to run. Keep an existing `node --test` workflow as it is. A repo with no test script gets no test job.
 
 ## pnpm and Node version alignment
 
-`actions/setup-mise` installs the versions in the consumer **`.mise.toml`**. Reusable `opencode` and `npm-release-staged` call it after checkout. The workflow inputs `pnpm-version`, `node-version`, and `bun-version` are deprecated and unused. A `with:` block that still sets them does not change what CI installs.
+[`actions/setup-mise`](../actions/setup-mise/action.yml) installs the versions in the consumer **`.mise.toml`**. Reusable [`opencode.yml`](../.github/workflows/opencode.yml) and [`npm-release-staged.yml`](../.github/workflows/npm-release-staged.yml) call it after checkout. The workflow inputs `pnpm-version`, `node-version`, and `bun-version` are deprecated and unused. A `with:` block that still sets them does not change what CI installs.
 
-Keep these on one version:
+Keep these on one version in `your-org/your-app`:
 
 | Pin | Where |
 | --- | --- |
@@ -88,17 +84,17 @@ Keep these on one version:
 | Node | `.mise.toml` `[tools].node` and, when present, `package.json` `"engines".node` |
 | Lockfile | `pnpm-lock.yaml` generated by that same pnpm |
 
-comitia is aligned: [#157](https://github.com/hskksk/comitia/pull/157) wrote `pnpm = "10.33.3"` and `node = "22"` into `.mise.toml`, matching the previous workflow pins and the current `"packageManager": "pnpm@10.33.3"`.
+Aligned: `.mise.toml` repeats the pnpm and Node versions the old `pnpm/action-setup` / `setup-node` steps used, and `packageManager` is that same `pnpm@X.Y.Z`.
 
-enginebay drifted, and it is the case to avoid. [#22](https://github.com/hskksk/enginebay/pull/22) pinned pnpm **11.25.0** in `.mise.toml`. `opencode.yml` and `publish.yml` still pass `pnpm-version: "11.25.0"` and `node-version: "22.14.0"`, which `setup-mise` ignores. [#28](https://github.com/hskksk/enginebay/pull/28) then set `"packageManager": "pnpm@12.22.0"` and regenerated the lockfile without updating `.mise.toml`. CI still installs pnpm 11.25.0. When you bump `packageManager`, bump `.mise.toml` (and drop the leftover `pnpm-version` / `node-version` inputs) in the same change.
+Drift to avoid: `.mise.toml` still says `pnpm = "11.25.0"` while `package.json` says `"packageManager": "pnpm@12.22.0"`, and `opencode.yml` or the release workflow still passes `pnpm-version` / `node-version`. Those inputs do nothing. CI installs 11.25.0. When you bump `packageManager`, bump `.mise.toml` and delete the leftover inputs in the same change.
 
-Repos that do not use pnpm (social-studies-quest, cloud-opencode, hskksk-infrastructure) do not add a pin.
+A repo that does not use pnpm does not add a pin.
 
-`npm-release-staged` still runs `npm install -g npm@^11.15.0` before `npm stage publish`. Pin `npm` ≥ 11.15.0 in `.mise.toml` as well (enginebay does). Bun consumers set `toolchain: bun` and pin `bun` and `node` in `.mise.toml`.
+`npm-release-staged` still runs `npm install -g npm@^11.15.0` before `npm stage publish`. Pin `npm` ≥ 11.15.0 in `.mise.toml` as well. Bun consumers set `toolchain: bun` and pin `bun` and `node` in `.mise.toml`.
 
 ## `npm-release-staged`
 
-Copy [`examples/npm-release-staged-consumer.yml`](../examples/npm-release-staged-consumer.yml). The caller owns `on:` (usually `push` to `main`) and `concurrency`. **`.releaserc.json` stays in the consumer.** For staged npm publish it needs `@semantic-release/npm` with `npmPublish: false` and an `@semantic-release/exec` `publishCmd` of `npm stage publish`.
+Copy [`examples/npm-release-staged-consumer.yml`](../examples/npm-release-staged-consumer.yml) to `.github/workflows/release.yml` (the filename may differ). The caller owns `on:` (usually `push` to `main`) and `concurrency`. **`.releaserc.json` stays in the consumer.** For staged npm publish it needs `@semantic-release/npm` with `npmPublish: false` and an `@semantic-release/exec` `publishCmd` of `npm stage publish`. The reusable workflow is [`.github/workflows/npm-release-staged.yml`](../.github/workflows/npm-release-staged.yml).
 
 ```yaml
 jobs:
@@ -116,15 +112,15 @@ jobs:
 | Input | When to set it |
 | --- | --- |
 | `toolchain` | `pnpm` (default) or `bun` |
-| `run-typecheck` / `run-test` / `run-build` | Defaults are `$PM run typecheck`, `$PM run test`, `$PM run build`. Set `run-build: ""` or `run-typecheck: ""` to skip. enginebay `publish.yml` skips build because `prepare` already runs `tsc`. |
+| `run-typecheck` / `run-test` / `run-build` | Defaults are `$PM run typecheck`, `$PM run test`, `$PM run build`. Set `run-build: ""` or `run-typecheck: ""` to skip. Skip build when `package.json` `prepare` already runs the compiler. [`examples/npm-release-staged-consumer.yml`](../examples/npm-release-staged-consumer.yml) shows `run-build: ""`. |
 
-**Human:** [npm Trusted Publishing](https://docs.npmjs.com/trusted-publishers) for this repository (OIDC, no `NPM_TOKEN`); approve staged releases (2FA); Conventional Commits on `main`; merge with a merge commit or rebase. A squash hides `feat` / `fix` from semantic-release.
+**Human:** [npm Trusted Publishing](https://docs.npmjs.com/trusted-publishers) for `your-org/your-app` (OIDC, no `NPM_TOKEN`); approve staged releases (2FA); Conventional Commits on `main`; merge with a merge commit or rebase. A squash hides `feat` / `fix` from semantic-release.
 
-Skip this workflow when the repo does not publish to npm. comitia releases GitHub tags from its own `release.yml`. social-studies-quest, cloud-opencode, and hskksk-infrastructure have nothing to publish.
+Skip this workflow when the repo does not publish to npm. A GitHub-tags-only release stays in the consumer's own `release.yml`. A repo with no package to publish adds no release workflow.
 
 ## `opencode`
 
-Copy [`examples/opencode-consumer.yml`](../examples/opencode-consumer.yml) to `.github/workflows/opencode.yml`. Triggers live on the wrapper. The reusable file's own `on:` is dogfooding for this repo; do not copy it as the way you invoke `workflow_call`.
+Copy [`examples/opencode-consumer.yml`](../examples/opencode-consumer.yml) to `.github/workflows/opencode.yml`. Triggers live on the wrapper. [`.github/workflows/opencode.yml`](../.github/workflows/opencode.yml) in this repo also has `on:` for dogfooding; do not copy those triggers as the way you invoke `workflow_call`.
 
 ```yaml
 jobs:
@@ -146,17 +142,15 @@ jobs:
 | Variable | `OPENCODE_TRIGGER_ALLOWLIST` (optional extra logins) |
 | Toolchain file | `.mise.toml` with node + pnpm, or bun when `toolchain: bun` |
 
-**Human:** install the [OpenCode GitHub App](https://github.com/apps/opencode-agent); create the API keys.
+**Human:** install the [OpenCode GitHub App](https://github.com/apps/opencode-agent) on `your-org/your-app`; create the API keys.
 
-enginebay [#21](https://github.com/hskksk/enginebay/pull/21) replaced an inline `anomalyco/opencode/github` job with this wrapper. Its current caller job sets only `id-token: write` and still passes the deprecated version inputs. New wrappers follow `examples/opencode-consumer.yml` (`id-token: write` **and** `contents: read`, versions only in `.mise.toml`). enginebay's wrapper also listens only to issue and review comments; the example adds `issues` and `pull_request`. Both are valid. The reusable job still runs only when the text contains `/oc`, `/opencode`, `/oc-deep`, or `/oc-gpt`.
+Match [`examples/opencode-consumer.yml`](../examples/opencode-consumer.yml): `id-token: write` and `contents: read`, versions only in `.mise.toml`. A caller that sets only `id-token: write`, or that still passes `pnpm-version` / `node-version`, is short of that contract. The wrapper may listen only to issue and review comments, or also to `issues` and `pull_request` as the example does. Both are valid. The reusable job still runs only when the text contains `/oc`, `/opencode`, `/oc-deep`, or `/oc-gpt`.
 
-social-studies-quest [#52](https://github.com/hskksk/social-studies-quest/pull/52) and cloud-opencode [#2](https://github.com/hskksk/cloud-opencode/pull/2) left OpenCode out: the App and API keys are a separate human step, and a minimal CI adoption does not include them.
+Leave OpenCode out of a minimal CI change. The GitHub App and API keys are a separate human step.
 
 ## Conventional Commits in the consumer repo
 
-`lint-pr` fails the PR until the title and each authored commit match [Conventional Commits](https://www.conventionalcommits.org/). Agents read `AGENTS.md` before the README. When you add `lint-pr`, add a short section there (or in the contributing guide the repo already points agents at).
-
-social-studies-quest [#52](https://github.com/hskksk/social-studies-quest/pull/52) appended this to an existing `AGENTS.md`. cloud-opencode [#2](https://github.com/hskksk/cloud-opencode/pull/2) created `AGENTS.md` for it. English equivalent:
+`lint-pr` fails the PR until the title and each authored commit match [Conventional Commits](https://www.conventionalcommits.org/). Agents read `AGENTS.md` before the README. When you add `lint-pr`, add a short section there, or create `AGENTS.md` when `your-org/your-app` does not have one (or use the contributing guide the repo already points agents at).
 
 ```markdown
 ## Commits and PR titles
@@ -168,7 +162,7 @@ social-studies-quest [#52](https://github.com/hskksk/social-studies-quest/pull/5
 - The PR title uses the same form
 ```
 
-When the repo also runs semantic-release (enginebay, comitia, this repo), say in that same section: merge with a merge commit or rebase; `feat` is a minor bump; a breaking change (`!` or a `BREAKING CHANGE:` footer) is major; with the catch-all release rule, every other conventional type that reaches `main` is at least a patch.
+When the repo also runs semantic-release, say in that same section: merge with a merge commit or rebase; `feat` is a minor bump; a breaking change (`!` or a `BREAKING CHANGE:` footer) is major; with the catch-all release rule in this repo's [`.releaserc.json`](../.releaserc.json), every other conventional type that reaches `main` is at least a patch. Copy that rule into the consumer `.releaserc.json` only when the package should release the same way.
 
 ## Permissions and secrets
 
