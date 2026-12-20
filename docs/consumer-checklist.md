@@ -44,7 +44,7 @@ jobs:
 | Secrets | none |
 | Checks | `semantic-pull-request` (PR title), `commitlint` (every commit) |
 
-The copied config ignores GitHub's `Merge pull request #… from …` subjects. When a bot writes long bodies, add `ignores` for subjects such as `chore(deps): bump` and `chore(deps-dev): bump`. [`commitlint.config.mjs`](../commitlint.config.mjs) in this repo also forces a lower-case subject; [`examples/commitlint.config.mjs`](../examples/commitlint.config.mjs) does not. Copy the example, then add repo rules on top.
+The copied config ignores GitHub's `Merge pull request #… from …` subjects and Dependabot `chore(deps): bump` / `chore(deps-dev): bump` subjects (long URL bodies). [`commitlint.config.mjs`](../commitlint.config.mjs) in this repo also forces a lower-case subject; [`examples/commitlint.config.mjs`](../examples/commitlint.config.mjs) does not. Copy the example, then add repo rules on top.
 
 **Human:** mark both jobs required if merges are gated on them.
 
