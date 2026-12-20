@@ -1,3 +1,5 @@
+## [1.11.4](https://github.com/hskksk/gh-actions/compare/v1.11.3...v1.11.4) (2026-12-20)
+
 ## [1.11.3](https://github.com/hskksk/gh-actions/compare/v1.11.2...v1.11.3) (2026-12-20)
 
 ## [1.11.2](https://github.com/hskksk/gh-actions/compare/v1.11.1...v1.11.2) (2026-12-20)
