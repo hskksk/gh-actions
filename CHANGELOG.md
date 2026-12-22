@@ -1,3 +1,10 @@
+## [1.11.7](https://github.com/hskksk/gh-actions/compare/v1.11.6...v1.11.7) (2026-12-22)
+
+
+### Bug Fixes
+
+* **ci:** ignore Dependabot bump commits in commitlint ([2ec1a81](https://github.com/hskksk/gh-actions/commit/2ec1a811bb009b96f3af4dbc85a11d06b3ef99b3))
+
 ## [1.11.6](https://github.com/hskksk/gh-actions/compare/v1.11.5...v1.11.6) (2026-12-21)
 
 ## [1.11.5](https://github.com/hskksk/gh-actions/compare/v1.11.4...v1.11.5) (2026-12-20)
