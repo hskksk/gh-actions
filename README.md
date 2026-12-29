@@ -238,7 +238,7 @@ The caller job must grant at least **`contents: read`** + **`pull-requests: read
 
 ### `setup-pnpm`
 
-Legacy composite (pnpm/action-setup + setup-node). Prefer **`setup-mise`** and a committed **`.mise.toml`** in consumer repos. Still supported for older workflows.
+Legacy composite (pnpm/action-setup + setup-node), with both underlying actions pinned to immutable commit SHAs. Prefer **`setup-mise`** and a committed **`.mise.toml`** in consumer repos. Still supported for older workflows.
 
 ### `setup-mise`
 
