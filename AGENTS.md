@@ -1,6 +1,6 @@
 # Agents
 
-Adoption checklists, catalog, and **human handoffs** for using this repo in **other** projects are in **[README.md](./README.md)** — start at [Integrating into another repository](./README.md#integrating-into-another-repository). The file-by-file consumer checklist is **[docs/consumer-checklist.md](./docs/consumer-checklist.md)**.
+Adoption checklists, catalog, and **human handoffs** for using this repo in **other** projects are in **[README.md](./README.md)** — start at [Integrating into another repository](./README.md#integrating-into-another-repository). The file-by-file consumer checklist is **[docs/consumer-checklist.md](./docs/consumer-checklist.md)**. The recommended agent skill marketplaces and their main skills are in **[docs/agent-skills.md](./docs/agent-skills.md)**.
 
 ## When workflows or examples change
 

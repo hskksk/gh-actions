@@ -37,8 +37,11 @@ git push origin refs/tags/v1 --force
 | Path | Purpose |
 | --- | --- |
 | [`docs/consumer-checklist.md`](docs/consumer-checklist.md) | What a **consumer repo** adds or changes (workflows, pins, permissions, secrets, Conventional Commits). |
+| [`docs/agent-skills.md`](docs/agent-skills.md) | Recommended agent skill marketplaces (HashiCorp, Anthropic, Supabase, Vercel, Superpowers), main skills, installation, and repository placement. |
 | [`actions/`](actions/) | Shared **composite / Node actions** consumed as `uses: hskksk/gh-actions/actions/<name>@v1`. |
 | [`.github/workflows/`](.github/workflows/) | **`ci.yml` / `release.yml`** (this repo) and **reusable** `workflow_call` workflows (`lint-pr.yml`, `opencode.yml`, `npm-release-staged.yml`). |
+
+The recommended agent skill marketplaces and their main skills are listed in [docs/agent-skills.md](docs/agent-skills.md).
 
 ---
 
